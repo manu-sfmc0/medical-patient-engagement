@@ -1,0 +1,70 @@
+/* ==============================================================================
+   Snippet: Error Handling & Redirect Patterns
+   Purpose: Standard defensive-scripting and Redirect() usage patterns applied
+            throughout every email/CloudPage in this project.
+   Functions covered: RedirectTo(), Redirect(), TRY/CATCH-style guard patterns
+                       (AMPscript has no native try/catch, so this demonstrates
+                       the accepted defensive-conditional equivalent).
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   PART 1: Safe attribute retrieval with fallback ("guard clause" pattern)
+   AMPscript has no exception handling, so the standard practice is to
+   validate every value before using it and provide a safe default.
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @patientId, @safePatientId, @errorFlag, @errorMessage
+
+  SET @errorFlag    = false
+  SET @errorMessage = ""
+
+  SET @patientId = AttributeValue("PatientID")
+
+  IF EMPTY(@patientId) THEN
+    /* Flag the issue rather than letting downstream logic fail silently
+       or throw a broken link. Log it via InsertData() into a dedicated
+       Error_Log Data Extension in a full production build. */
+    SET @errorFlag    = true
+    SET @errorMessage = "Missing PatientID on send - possible data extension sync issue."
+    SET @safePatientId = "UNKNOWN"
+  ELSE
+    SET @safePatientId = @patientId
+  ENDIF
+
+]%%
+%%[ IF @errorFlag THEN ]%%
+  <!-- In production, this would trigger a logging InsertData() call and
+       could suppress personalized content blocks that depend on @patientId -->
+%%[ ENDIF ]%%
+
+
+/* --------------------------------------------------------------------------
+   PART 2: RedirectTo() — used for click-tracked links inside EMAILS.
+   RedirectTo() wraps a URL so SFMC can track the click while still
+   forwarding the subscriber to the destination with query parameters intact.
+   -------------------------------------------------------------------------- */
+%%[
+  VAR @apptId, @trackedConfirmUrl
+
+  SET @apptId = AttributeValue("AppointmentID")
+  SET @trackedConfirmUrl = Concat("https://pages.example.com/appointment-confirmation?apptid=", @apptId)
+]%%
+<!-- <a href="%%=RedirectTo(@trackedConfirmUrl)=%%">Confirm Appointment</a> -->
+
+
+/* --------------------------------------------------------------------------
+   PART 3: Redirect() — used INSIDE CLOUDPAGES to forward a visitor to
+   another page after processing (e.g., after form submission success).
+   Redirect() halts further page rendering and sends an HTTP redirect.
+   -------------------------------------------------------------------------- */
+%%[
+  VAR @formSubmitted, @thankYouUrl
+
+  SET @formSubmitted = RequestParameter("submitted")
+  SET @thankYouUrl    = "https://pages.example.com/thank-you?source=registration"
+
+  IF @formSubmitted == "true" THEN
+    Redirect(@thankYouUrl)
+  ENDIF
+]%%

@@ -1,0 +1,147 @@
+<!--
+  Email: Monthly_Health_Newsletter_Email
+  Purpose: Monthly newsletter with rotating health tip content blocks.
+  Audience Source: sql/06_Active_Newsletter_Subscribers.sql
+  Personalization: Greets by FirstName when available; falls back gracefully
+                    for standalone newsletter-only subscribers with no
+                    PatientID. Demonstrates a multi-article, block-based
+                    responsive layout intended to be rebuilt using the
+                    reusable Content Builder blocks in content-builder/.
+-->
+%%[
+  VAR @firstName, @displayName, @patientId, @isPatientRecord
+
+  SET @firstName    = AttributeValue("FirstName")
+  SET @displayName   = IIF(EMPTY(@firstName), "there", @firstName)
+  SET @patientId      = AttributeValue("PatientID")
+  SET @isPatientRecord = NOT EMPTY(@patientId)
+]%%
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Meridian Health Tips — Monthly Newsletter</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; max-width: 100%; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 14px 0; line-height: 1.5; font-size: 15px; }
+    a { color: #0b4f6c; }
+    .article-card { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+    .btn-link { color: #0b4f6c; font-weight: bold; text-decoration: underline; }
+    .btn-primary { background-color: #0b4f6c; border-radius: 6px; color: #ffffff !important; display: inline-block; font-size: 16px; font-weight: bold; padding: 14px 28px; text-decoration: none !important; }
+    .section-divider { border-top: 1px solid #e5e7eb; margin: 24px 0; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      .stack-column { display: block !important; width: 100% !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card, .article-card { background-color: #1e1e1e !important; border-color: #333333 !important; }
+      .email-body, p { color: #e6e6e6 !important; }
+      h1, h2, h3 { color: #6fb8d2 !important; }
+      .section-divider { border-top-color: #333333 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card, [data-ogsc] .article-card { background-color: #1e1e1e !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    This month: seasonal wellness tips, nutrition advice, and preventive care reminders from Meridian Health Partners.
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+          <tr>
+            <td align="center" style="padding: 8px 0 24px 0;">
+              <img src="https://image.example.com/meridian-health/logo-lockup.png" width="220" alt="Meridian Health Partners logo" style="display:block; width:220px; max-width:70%; height:auto;">
+            </td>
+          </tr>
+
+          <!-- Hero Banner -->
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px 8px 0 0; overflow:hidden;">
+              <img src="https://image.example.com/meridian-health/newsletter-hero-banner.jpg"
+                   width="600" alt="A family enjoying a healthy meal together outdoors"
+                   style="display:block; width:100%; height:auto;">
+            </td>
+          </tr>
+
+          <tr>
+            <td class="email-card email-body fluid-padding" style="background-color:#ffffff; padding: 28px 40px 8px 40px;">
+              <h1 style="font-size:24px;">Health Tips &amp; Wellness News</h1>
+              <p>Hi %%=v(@displayName)=%%, here's your monthly roundup of practical health tips from the Meridian Health Partners care team.</p>
+              <div class="section-divider"></div>
+
+              <!-- Article 1 -->
+              <div class="article-card">
+                <img src="https://image.example.com/meridian-health/article-hydration.jpg" width="600" alt="A glass of water surrounded by fresh fruit" style="display:block; width:100%; height:auto;">
+                <div style="padding: 16px 20px;">
+                  <h2 style="font-size:18px;">Staying Hydrated in the Summer Heat</h2>
+                  <p>Simple strategies to help you and your family stay properly hydrated during warmer months, including how much water is really enough.</p>
+                  <a href="https://pages.example.com/health-tips/hydration" class="btn-link">Read more &rarr;</a>
+                </div>
+              </div>
+
+              <!-- Article 2 -->
+              <div class="article-card">
+                <img src="https://image.example.com/meridian-health/article-sleep.jpg" width="600" alt="A calm bedroom set up for restful sleep" style="display:block; width:100%; height:auto;">
+                <div style="padding: 16px 20px;">
+                  <h2 style="font-size:18px;">5 Habits for Better Sleep</h2>
+                  <p>Small changes to your evening routine that can meaningfully improve sleep quality and next-day energy.</p>
+                  <a href="https://pages.example.com/health-tips/sleep-habits" class="btn-link">Read more &rarr;</a>
+                </div>
+              </div>
+
+              <!-- Article 3 -->
+              <div class="article-card">
+                <img src="https://image.example.com/meridian-health/article-checkup.jpg" width="600" alt="A doctor reviewing results with a patient" style="display:block; width:100%; height:auto;">
+                <div style="padding: 16px 20px;">
+                  <h2 style="font-size:18px;">Why Preventive Care Matters</h2>
+                  <p>Annual checkups and routine screenings can catch potential issues early. Here's what to expect at your next visit.</p>
+                  <a href="https://pages.example.com/health-tips/preventive-care" class="btn-link">Read more &rarr;</a>
+                </div>
+              </div>
+
+              %%[ IF @isPatientRecord THEN ]%%
+              <div class="section-divider"></div>
+              <p style="text-align:center;">Want to update which topics you receive? You're always in control.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding: 8px 0 24px 0;">
+                    <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" class="btn-primary" role="button" aria-label="Manage your newsletter topic preferences">
+                      Manage My Topics
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              %%[ ENDIF ]%%
+            </td>
+          </tr>
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:0 0 8px 8px; height:12px; line-height:12px; font-size:0;">&nbsp;</td>
+          </tr>
+
+          <tr>
+            <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000</p>
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">This is a fictional portfolio communication. No real patient data was used.</p>
+              <p style="font-size:12px; color:#6b7280; margin:0;">
+                <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe from this newsletter</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

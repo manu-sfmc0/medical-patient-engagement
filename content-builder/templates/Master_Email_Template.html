@@ -1,0 +1,101 @@
+<!--
+  Content Builder Template: Master_Email_Template
+  Customer Key: MERIDIAN_MASTER_EMAIL_TEMPLATE
+  Purpose: Base slot-based template for all transactional and reminder emails
+           (Welcome, Appointment Reminder/Confirmation, Prescription Refill,
+           Vaccination Reminder, Annual Checkup Reminder, Birthday).
+  Usage: Upload via Content Builder > Templates > Create Template > Import HTML.
+         Drag content blocks from content-builder/content-blocks/ into the
+         labeled slots below using the Content Builder visual editor.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>%%=v(@subjectLine)=%%</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 16px 0; line-height: 1.5; font-size: 16px; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card { background-color: #1e1e1e !important; }
+      .email-body, p { color: #e6e6e6 !important; }
+      h1, h2 { color: #6fb8d2 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card { background-color: #1e1e1e !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+
+  <!-- Preheader slot: drag a preheader text block here -->
+  <div class="slot" data-slot-name="preheader" style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    <div class="block" data-block-type="text">Preheader text goes here.</div>
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+
+          <!-- Header slot: drag content-blocks/Header_Block.html here -->
+          <tr>
+            <td class="slot" data-slot-name="header">
+              <div class="block" data-block-type="html"><!-- Header_Block content goes here --></div>
+            </td>
+          </tr>
+
+          <!-- Main content card -->
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px; overflow:hidden;">
+
+              <!-- Hero slot: drag content-blocks/Hero_Banner_Block.html here (optional) -->
+              <div class="slot" data-slot-name="hero">
+                <div class="block" data-block-type="html"><!-- Hero_Banner_Block content goes here (optional) --></div>
+              </div>
+
+              <!-- Body slot: primary message content unique to each send -->
+              <div class="slot fluid-padding email-body" data-slot-name="body" style="padding: 32px 40px 8px 40px;">
+                <div class="block" data-block-type="text">
+                  <h1>Headline Goes Here</h1>
+                  <p>Body copy goes here. Replace with send-specific content and AMPscript personalization.</p>
+                </div>
+              </div>
+
+              <!-- Detail block slot: drag content-blocks/Appointment_Reminder_Block.html here (optional) -->
+              <div class="slot fluid-padding" data-slot-name="detail-block" style="padding: 0 40px 8px 40px;">
+                <div class="block" data-block-type="html"><!-- Appointment_Reminder_Block content goes here (optional) --></div>
+              </div>
+
+              <!-- CTA slot: drag content-blocks/CTA_Button_Block.html here -->
+              <div class="slot" data-slot-name="cta" style="padding: 24px 40px 40px 40px; text-align:center;">
+                <div class="block" data-block-type="html"><!-- CTA_Button_Block content goes here --></div>
+              </div>
+
+            </td>
+          </tr>
+
+          <!-- Footer slot: drag content-blocks/Footer_Block.html here -->
+          <tr>
+            <td class="slot" data-slot-name="footer">
+              <div class="block" data-block-type="html"><!-- Footer_Block content goes here --></div>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

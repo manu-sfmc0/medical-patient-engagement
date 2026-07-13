@@ -1,0 +1,106 @@
+<!--
+  Content Builder Template: Newsletter_Template
+  Customer Key: MERIDIAN_NEWSLETTER_TEMPLATE
+  Purpose: Multi-article slot-based layout for the Monthly Health Newsletter
+           and any future recurring digest-style sends.
+  Usage: Upload via Content Builder > Templates > Create Template > Import HTML.
+         Each "article-slot" can hold a Health_Tips_Block.html instance.
+-->
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>%%=v(@subjectLine)=%%</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; max-width: 100%; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 14px 0; line-height: 1.5; font-size: 15px; }
+    .article-card { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card, .article-card { background-color: #1e1e1e !important; border-color: #333333 !important; }
+      .email-body, p { color: #e6e6e6 !important; }
+      h1, h2, h3 { color: #6fb8d2 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card, [data-ogsc] .article-card { background-color: #1e1e1e !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+
+  <div class="slot" data-slot-name="preheader" style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    <div class="block" data-block-type="text">This month's health tips and preventive care reminders.</div>
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+
+          <tr>
+            <td class="slot" data-slot-name="header">
+              <div class="block" data-block-type="html"><!-- Header_Block content goes here --></div>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px 8px 0 0; overflow:hidden;">
+              <div class="slot" data-slot-name="hero">
+                <div class="block" data-block-type="html"><!-- Hero_Banner_Block content goes here --></div>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="email-card email-body fluid-padding" style="background-color:#ffffff; padding: 28px 40px 8px 40px;">
+
+              <div class="slot" data-slot-name="intro">
+                <div class="block" data-block-type="text">
+                  <h1>Health Tips &amp; Wellness News</h1>
+                  <p>Intro copy goes here.</p>
+                </div>
+              </div>
+
+              <!-- Repeatable article slots: drag Health_Tips_Block.html into each -->
+              <div class="slot" data-slot-name="article-1">
+                <div class="block" data-block-type="html"><!-- Health_Tips_Block instance 1 --></div>
+              </div>
+              <div class="slot" data-slot-name="article-2">
+                <div class="block" data-block-type="html"><!-- Health_Tips_Block instance 2 --></div>
+              </div>
+              <div class="slot" data-slot-name="article-3">
+                <div class="block" data-block-type="html"><!-- Health_Tips_Block instance 3 --></div>
+              </div>
+
+              <div class="slot" data-slot-name="cta">
+                <div class="block" data-block-type="html"><!-- CTA_Button_Block content goes here (optional) --></div>
+              </div>
+
+            </td>
+          </tr>
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:0 0 8px 8px; height:12px; line-height:12px; font-size:0;">&nbsp;</td>
+          </tr>
+
+          <tr>
+            <td class="slot" data-slot-name="footer">
+              <div class="block" data-block-type="html"><!-- Footer_Block content goes here --></div>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

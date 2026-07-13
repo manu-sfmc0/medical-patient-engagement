@@ -1,0 +1,75 @@
+/* ==============================================================================
+   Snippet: InsertData Examples
+   Purpose: Demonstrates inserting new rows into a Data Extension from
+            AMPscript — primarily used here to write Send_Log audit entries
+            and to record new newsletter signups from the Newsletter Signup
+            CloudPage.
+   Function covered: InsertData()
+   Syntax: InsertData(DataExtensionName, Field1, Value1, [Field2, Value2, ...])
+   ============================================================================== */
+%%[
+
+  VAR @patientId, @messageType, @channel, @emailName, @sendLogId, @insertResult
+
+  SET @patientId    = AttributeValue("PatientID")
+  SET @messageType  = "Appointment Reminder"
+  SET @channel      = "Email"
+  SET @emailName    = "Appointment_Reminder_72HR_Email"
+
+  /* Generate a unique GUID for the log entry's primary key.
+     GUID() returns a unique identifier string suitable for a Text primary key. */
+  SET @sendLogId = GUID()
+
+  /* --------------------------------------------------------------------------
+     Defensive check before inserting: ensure the required key fields are
+     populated so we never write an orphaned/incomplete log row.
+     -------------------------------------------------------------------------- */
+  IF NOT EMPTY(@patientId) AND NOT EMPTY(@sendLogId) THEN
+
+    SET @insertResult = InsertData(
+      "Send_Log",
+      "SendLogID", @sendLogId,
+      "PatientID", @patientId,
+      "MessageType", @messageType,
+      "Channel", @channel,
+      "EmailName", @emailName,
+      "SendDate", Now(),
+      "DeliveryStatus", "Sent",
+      "OpenedFlag", "false",
+      "ClickedFlag", "false",
+      "CreatedDate", Now()
+    )
+
+  ENDIF
+
+]%%
+
+/* ==============================================================================
+   Second example: inserting a new standalone newsletter subscriber from the
+   Newsletter Signup CloudPage form submission (see cloudpages/04_Newsletter_Signup.html).
+   ============================================================================== */
+%%[
+
+  VAR @signupEmail, @signupFirstName, @signupTopics, @subscriberKey, @signupResult
+
+  SET @signupEmail     = RequestParameter("emailAddress")
+  SET @signupFirstName = RequestParameter("firstName")
+  SET @signupTopics    = RequestParameter("topics")
+  SET @subscriberKey   = GUID()
+
+  IF NOT EMPTY(@signupEmail) THEN
+    SET @signupResult = InsertData(
+      "Health_Newsletter_Subscribers",
+      "PatientID", "",                          /* Null/blank until matched to a full patient record */
+      "SubscriberKey", @subscriberKey,
+      "EmailAddress", @signupEmail,
+      "FirstName", @signupFirstName,
+      "SubscriptionStatus", "Active",
+      "TopicsOfInterest", @signupTopics,
+      "SubscribeDate", Now(),
+      "SubscriptionSource", "Newsletter Signup CloudPage",
+      "ModifiedDate", Now()
+    )
+  ENDIF
+
+]%%

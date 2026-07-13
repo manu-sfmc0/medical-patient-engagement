@@ -1,0 +1,48 @@
+/* ==============================================================================
+   Snippet: Conditional Appointment Reminder Logic
+   Purpose: Branches messaging based on appointment type, telehealth flag, and
+            reminder cadence stage (72HR / 24HR / 2HR), so a single template
+            can serve multiple reminder sends.
+   ============================================================================== */
+%%[
+
+  VAR @apptType, @isTelehealth, @reminderStage, @headline, @instructions
+
+  SET @apptType       = AttributeValue("AppointmentType")
+  SET @isTelehealth    = AttributeValue("IsTelehealth")
+  SET @reminderStage    = AttributeValue("ReminderStage")  /* e.g., "72HR", "24HR", "2HR" — set by the sending automation */
+
+  /* --------------------------------------------------------------------------
+     Step 1: Determine the headline copy based on how far out the appointment is.
+     -------------------------------------------------------------------------- */
+  IF @reminderStage == "2HR" THEN
+    SET @headline = "Your appointment is in 2 hours"
+  ELSE IF @reminderStage == "24HR" THEN
+    SET @headline = "Your appointment is tomorrow"
+  ELSE
+    SET @headline = "Upcoming appointment reminder"
+  ENDIF
+
+  /* --------------------------------------------------------------------------
+     Step 2: Determine location/join instructions based on telehealth flag
+     and appointment type. Nested conditionals demonstrate multi-factor
+     branching, a common real-world AMPscript pattern.
+     -------------------------------------------------------------------------- */
+  IF @isTelehealth == "true" OR @isTelehealth == "1" THEN
+    IF @reminderStage == "2HR" THEN
+      SET @instructions = "Your video visit link will be sent 15 minutes before your appointment. Please ensure your device camera and microphone are working."
+    ELSE
+      SET @instructions = "This is a telehealth visit. You will receive a secure video link shortly before your appointment time."
+    ENDIF
+  ELSE IF @apptType == "Vaccination" THEN
+    SET @instructions = "No separate check-in required — vaccinations are handled on a walk-in basis at your visit."
+  ELSE
+    SET @instructions = "Please arrive 15 minutes early to complete check-in and any necessary paperwork."
+  ENDIF
+
+]%%
+<!-- Example usage in email body markup: -->
+<!--
+<h1>%%=v(@headline)=%%</h1>
+<p>%%=v(@instructions)=%%</p>
+-->

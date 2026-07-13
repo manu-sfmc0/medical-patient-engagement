@@ -1,0 +1,35 @@
+{
+  "dataExtensionName": "Vaccination_Records",
+  "description": "Stores fictional immunization history and next-due dates used to drive vaccination reminder communications.",
+  "customerKey": "VACCINATION_RECORDS_DE",
+  "isSendable": false,
+  "primaryKey": ["VaccinationID"],
+  "retentionPolicy": {
+    "policy": "Retain 10 years after AdministeredDate to preserve long-term immunization history for care continuity demonstration purposes.",
+    "retentionPeriodValue": 10,
+    "retentionPeriodUnit": "Years",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": false,
+    "basedOnField": "AdministeredDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "many-to-one",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "VaccinationID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": false, "description": "Unique synthetic vaccination record identifier (e.g., VAX-0000001)." },
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": false, "isNullable": false, "description": "Foreign key to Patient_Master.PatientID." },
+    { "name": "VaccineName", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": false, "description": "Fictional vaccine name, e.g., 'Influenza', 'Tdap', 'Shingles'." },
+    { "name": "DoseNumber", "type": "Number", "isPrimaryKey": false, "isNullable": false, "description": "Dose number in the series (1, 2, 3, booster = 99)." },
+    { "name": "AdministeredDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Date the dose was administered; null if upcoming/due." },
+    { "name": "AdministeringProvider", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Fictional provider who administered the dose." },
+    { "name": "NextDueDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Calculated date the next dose/booster is due." },
+    { "name": "VaccinationStatus", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Completed, Due, Overdue, Scheduled." },
+    { "name": "ReminderSentDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Timestamp of the most recent vaccination reminder sent." },
+    { "name": "CreatedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record creation timestamp." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record last modified timestamp." }
+  ]
+}

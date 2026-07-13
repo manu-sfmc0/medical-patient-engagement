@@ -1,0 +1,29 @@
+<!--
+  Content Block: CTA_Button_Block
+  Customer Key: MERIDIAN_CTA_BUTTON_BLOCK
+  Purpose: Reusable, accessible call-to-action button using a table-based
+           "bulletproof button" pattern for maximum email client compatibility
+           (renders correctly in Outlook desktop via VML fallback).
+  Parameters (replace when instantiating): {{CTA_URL}}, {{CTA_LABEL}}
+-->
+<!--[if mso]>
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+  href="{{CTA_URL}}" style="height:48px;v-text-anchor:middle;width:260px;" arcsize="12%" strokecolor="#0b4f6c" fillcolor="#0b4f6c">
+  <w:anchorlock/>
+  <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">{{CTA_LABEL}}</center>
+</v:roundrect>
+<![endif]-->
+<!--[if !mso]><!-- -->
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td align="center" style="border-radius:6px; background-color:#0b4f6c;">
+      <a href="{{CTA_URL}}" role="button" aria-label="{{CTA_LABEL}}"
+         style="background-color:#0b4f6c; border-radius:6px; color:#ffffff; display:inline-block;
+                font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:bold;
+                padding:14px 28px; text-decoration:none;">
+        {{CTA_LABEL}}
+      </a>
+    </td>
+  </tr>
+</table>
+<!--<![endif]-->

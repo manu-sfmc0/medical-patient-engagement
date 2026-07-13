@@ -1,0 +1,40 @@
+{
+  "dataExtensionName": "Appointment_Schedule",
+  "description": "Stores all scheduled, completed, cancelled, and missed appointments for fictional patients. Feeds appointment reminder, confirmation, and missed-appointment SQL query activities.",
+  "customerKey": "APPOINTMENT_SCHEDULE_DE",
+  "isSendable": false,
+  "primaryKey": ["AppointmentID"],
+  "retentionPolicy": {
+    "policy": "Delete individual records 3 years after AppointmentDate to minimize retained clinical scheduling data.",
+    "retentionPeriodValue": 3,
+    "retentionPeriodUnit": "Years",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": false,
+    "basedOnField": "AppointmentDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "many-to-one",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "AppointmentID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": false, "description": "Unique synthetic appointment identifier (e.g., APT-0000001)." },
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": false, "isNullable": false, "description": "Foreign key to Patient_Master.PatientID." },
+    { "name": "AppointmentType", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Annual Checkup, Follow-Up, Vaccination, Specialist Consult, Urgent Care, Telehealth." },
+    { "name": "ProviderName", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": false, "description": "Fictional provider name assigned to the appointment." },
+    { "name": "ClinicLocation", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": false, "description": "Fictional clinic location name." },
+    { "name": "AppointmentDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Scheduled date and time of the appointment (UTC)." },
+    { "name": "DurationMinutes", "type": "Number", "isPrimaryKey": false, "isNullable": false, "description": "Scheduled appointment duration in minutes." },
+    { "name": "AppointmentStatus", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Scheduled, Confirmed, Completed, Cancelled, No-Show." },
+    { "name": "ReminderSent72HR", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Flag indicating the 72-hour reminder has been sent (defaultValue: false)." },
+    { "name": "ReminderSent24HR", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Flag indicating the 24-hour reminder has been sent (defaultValue: false)." },
+    { "name": "ReminderSent2HR", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Flag indicating the 2-hour reminder has been sent (defaultValue: false)." },
+    { "name": "ConfirmationReceivedDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Timestamp the patient confirmed via CloudPage/SMS/email link." },
+    { "name": "CancellationReason", "type": "Text", "length": 255, "isPrimaryKey": false, "isNullable": true, "description": "Reason provided if appointment was cancelled." },
+    { "name": "IsTelehealth", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Whether the appointment is a telehealth visit (defaultValue: false)." },
+    { "name": "CreatedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record creation timestamp." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record last modified timestamp." }
+  ]
+}

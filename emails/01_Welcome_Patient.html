@@ -1,0 +1,192 @@
+<!--
+  Email: Welcome_Patient_Email
+  Purpose: Sent within 30 minutes of a new patient registration (fictional data).
+  Audience Source: sql/07_Recently_Registered_Patients.sql
+  Personalization: AMPscript pulls FirstName, PreferredClinicLocation, PrimaryCareProvider
+                   directly from the triggered send data extension / Patient_Master.
+  Notes: Built for Content Builder's "Import HTML" workflow. Table-based layout for
+         maximum email client compatibility. Inline CSS with a <style> block for
+         dark-mode and mobile media queries (progressively enhanced, degrades safely
+         in clients that strip <style> blocks).
+-->
+%%[
+  /* ==========================================================================
+     AMPSCRIPT: Data retrieval and fallback logic
+     Pulls personalization fields from the triggered send / subscriber attributes.
+     AttributeValue() reads from the entry/triggered send data extension row.
+     ========================================================================== */
+  VAR @firstName, @preferredName, @displayName, @clinicLocation, @providerName, @patientId
+
+  SET @firstName        = AttributeValue("FirstName")
+  SET @preferredName    = AttributeValue("PreferredName")
+  SET @clinicLocation   = AttributeValue("PreferredClinicLocation")
+  SET @providerName     = AttributeValue("PrimaryCareProvider")
+  SET @patientId        = AttributeValue("PatientID")
+
+  /* Prefer PreferredName when populated, otherwise fall back to FirstName, then generic greeting */
+  IF NOT EMPTY(@preferredName) THEN
+    SET @displayName = @preferredName
+  ELSE IF NOT EMPTY(@firstName) THEN
+    SET @displayName = @firstName
+  ELSE
+    SET @displayName = "there"
+  ENDIF
+
+  /* Defensive fallback for clinic/provider fields in case of incomplete EHR sync data */
+  IF EMPTY(@clinicLocation) THEN
+    SET @clinicLocation = "your nearest Meridian Health Partners clinic"
+  ENDIF
+  IF EMPTY(@providerName) THEN
+    SET @providerName = "a member of our care team"
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Welcome to Meridian Health Partners</title>
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
+  <style type="text/css">
+    /* Reset styles */
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; background-color: #f2f5f7; }
+
+    /* Base typography */
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; margin: 0 0 12px 0; color: #0b4f6c; }
+    p { margin: 0 0 16px 0; line-height: 1.5; font-size: 16px; }
+    a { color: #0b4f6c; text-decoration: underline; }
+
+    /* Button */
+    .btn-primary {
+      background-color: #0b4f6c;
+      border-radius: 6px;
+      color: #ffffff !important;
+      display: inline-block;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 14px 28px;
+      text-decoration: none !important;
+    }
+
+    /* Responsive */
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      .stack-column { display: block !important; width: 100% !important; }
+      h1 { font-size: 22px !important; }
+      p, a.btn-primary { font-size: 16px !important; }
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card { background-color: #1e1e1e !important; }
+      .email-body, p, li { color: #e6e6e6 !important; }
+      h1, h2, h3 { color: #6fb8d2 !important; }
+      a { color: #6fb8d2 !important; }
+      .footer-text { color: #a0a0a0 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card { background-color: #1e1e1e !important; }
+    [data-ogsc] p, [data-ogsc] li, [data-ogsc] .email-body { color: #e6e6e6 !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+  <!-- Preheader text, hidden visually but read by screen readers/inbox preview -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    Welcome to Meridian Health Partners, %%=v(@displayName)=%% — here's what to expect next.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+
+          <!-- Header / Logo -->
+          <tr>
+            <td align="center" style="padding: 8px 0 24px 0;">
+              <img src="https://image.example.com/meridian-health/logo-lockup.png"
+                   width="220" alt="Meridian Health Partners logo" role="img"
+                   style="display:block; width:220px; max-width:70%; height:auto;">
+            </td>
+          </tr>
+
+          <!-- Main Card -->
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px; overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#0b4f6c; padding: 32px 24px;">
+                    <h1 style="color:#ffffff; font-size:26px;">Welcome to the Family, %%=v(@displayName)=%%!</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="email-body fluid-padding" style="padding: 32px 40px 8px 40px;">
+                    <p>We're glad you've chosen Meridian Health Partners for your care. Your patient profile is now active, and we're here to make managing your health as simple as possible.</p>
+                    <p>Your care team has assigned you to <strong>%%=v(@providerName)=%%</strong> at <strong>%%=v(@clinicLocation)=%%</strong>. You can update this anytime from your patient portal.</p>
+
+                    <h2 style="font-size:18px; margin-top:24px;">Here's what you can do right now:</h2>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding: 8px 0;">✅ &nbsp;Confirm your contact and communication preferences</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">✅ &nbsp;Schedule your first appointment</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">✅ &nbsp;Review your prescription and vaccination history</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding: 24px 40px 40px 40px;">
+                    <a href="https://pages.example.com/patient-profile-update?patientid=%%=RedirectTo(@patientId)=%%"
+                       class="btn-primary" role="button"
+                       aria-label="Manage your patient profile and preferences">
+                      Manage My Profile &amp; Preferences
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+              <p class="footer-text" style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">
+                Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000
+              </p>
+              <p class="footer-text" style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">
+                This is a fictional portfolio communication. No real patient data was used.
+              </p>
+              <p class="footer-text" style="font-size:12px; color:#6b7280; margin:0;">
+                <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" style="color:#6b7280;">Manage Preferences</a>
+                &nbsp;|&nbsp;
+                <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

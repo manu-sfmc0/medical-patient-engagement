@@ -1,0 +1,249 @@
+%%[
+  /* ==============================================================================
+     CloudPage: Patient Registration
+     Purpose: Self-service new patient registration form. On successful
+              submission, creates a new Patient_Master row, a default
+              Patient_Preferences row, and redirects to the Thank You page.
+              Triggers the Welcome_Patient_Email via the standard automation
+              (see sql/07_Recently_Registered_Patients.sql) rather than a
+              direct triggered send, to mirror a realistic batch-driven flow.
+     ============================================================================== */
+
+  VAR @formAction, @firstName, @lastName, @email, @mobilePhone, @dob
+  VAR @clinicLocation, @emailOptIn, @smsOptIn
+  VAR @errorList, @hasErrors, @newPatientId
+  VAR @isValidEmailFlag, @isValidPhoneFlag, @isValidDobFlag
+
+  SET @formAction = RequestParameter("formAction")
+  SET @hasErrors  = false
+  SET @errorList  = ""
+
+  IF @formAction == "register" THEN
+
+    SET @firstName      = RequestParameter("firstName")
+    SET @lastName       = RequestParameter("lastName")
+    SET @email          = RequestParameter("emailAddress")
+    SET @mobilePhone    = RequestParameter("mobilePhone")
+    SET @dob            = RequestParameter("dateOfBirth")
+    SET @clinicLocation = RequestParameter("clinicLocation")
+    SET @emailOptIn     = RequestParameter("emailOptIn")
+    SET @smsOptIn       = RequestParameter("smsOptIn")
+
+    /* --------------------------------------------------------------------
+       Server-side validation (mirrors client-side JS validation below;
+       never trust client-side validation alone).
+       -------------------------------------------------------------------- */
+    IF EMPTY(@firstName) THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "First name is required. ")
+    ENDIF
+
+    IF EMPTY(@lastName) THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "Last name is required. ")
+    ENDIF
+
+    SET @isValidEmailFlag = RegExMatch(@email, "^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    IF EMPTY(@email) OR NOT @isValidEmailFlag THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "A valid email address is required. ")
+    ENDIF
+
+    SET @isValidPhoneFlag = RegExMatch(@mobilePhone, "^[0-9\-\(\)\s]{10,20}$")
+    IF NOT EMPTY(@mobilePhone) AND NOT @isValidPhoneFlag THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "Mobile phone format is invalid. ")
+    ENDIF
+
+    IF EMPTY(@dob) THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "Date of birth is required. ")
+    ENDIF
+
+    /* --------------------------------------------------------------------
+       Duplicate check: prevent obvious duplicate registration by email.
+       -------------------------------------------------------------------- */
+    IF NOT @hasErrors THEN
+      VAR @existingPatient
+      SET @existingPatient = LookupRow("Patient_Master", "EmailAddress", @email)
+      IF NOT EMPTY(@existingPatient) THEN
+        SET @hasErrors = true
+        SET @errorList = Concat(@errorList, "An account with this email address already exists. ")
+      ENDIF
+    ENDIF
+
+    /* --------------------------------------------------------------------
+       If validation passed, create the new Patient_Master + Patient_Preferences
+       rows, then redirect to the Thank You page.
+       -------------------------------------------------------------------- */
+    IF NOT @hasErrors THEN
+
+      SET @newPatientId = GUID()
+
+      InsertData(
+        "Patient_Master",
+        "PatientID", @newPatientId,
+        "SubscriberKey", @newPatientId,
+        "EmailAddress", @email,
+        "FirstName", @firstName,
+        "LastName", @lastName,
+        "DateOfBirth", @dob,
+        "MobilePhone", @mobilePhone,
+        "PreferredClinicLocation", @clinicLocation,
+        "PatientStatus", "Active",
+        "RegistrationDate", Now(),
+        "LastActivityDate", Now(),
+        "EmailOptIn", IIF(@emailOptIn == "true", "true", "false"),
+        "SMSOptIn", IIF(@smsOptIn == "true", "true", "false"),
+        "Locale", "en-US",
+        "CreatedDate", Now(),
+        "ModifiedDate", Now()
+      )
+
+      InsertData(
+        "Patient_Preferences",
+        "PatientID", @newPatientId,
+        "PreferredChannel", "Email",
+        "AppointmentRemindersOptIn", "true",
+        "PrescriptionRemindersOptIn", "true",
+        "VaccinationRemindersOptIn", "true",
+        "AnnualCheckupRemindersOptIn", "true",
+        "NewsletterOptIn", "false",
+        "PromotionalOptIn", "false",
+        "PreferredLanguage", "en",
+        "DoNotContact", "false",
+        "LastUpdatedSource", "Patient Registration CloudPage",
+        "ModifiedDate", Now()
+      )
+
+      Redirect(Concat("https://pages.example.com/thank-you?source=registration&patientid=", @newPatientId))
+
+    ENDIF
+
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Registration | Meridian Health Partners</title>
+  <!-- Bootstrap 5 CSS via CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f2f5f7; font-family: Arial, Helvetica, sans-serif; }
+    .registration-card { max-width: 640px; margin: 40px auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 32px; }
+    .brand-header { color: #0b4f6c; font-weight: bold; }
+    .btn-primary-brand { background-color: #0b4f6c; border-color: #0b4f6c; }
+    .btn-primary-brand:hover { background-color: #093c53; border-color: #093c53; }
+    .form-label { font-weight: 600; }
+    .alert-fictional { font-size: 13px; }
+    .required-marker { color: #b3261e; }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #e6e6e6; }
+      .registration-card { background-color: #1e1e1e; color: #e6e6e6; }
+      .form-control { background-color: #2a2a2a; color: #e6e6e6; border-color: #444; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="registration-card">
+      <h1 class="brand-header h3 mb-1">Meridian Health Partners</h1>
+      <p class="text-muted mb-4">New Patient Registration</p>
+
+      <div class="alert alert-warning alert-fictional" role="alert">
+        This is a fictional portfolio demo page. Do not submit real personal information.
+      </div>
+
+      %%[ IF @hasErrors THEN ]%%
+      <div class="alert alert-danger" role="alert" aria-live="assertive">
+        <strong>Please correct the following:</strong> %%=v(@errorList)=%%
+      </div>
+      %%[ ENDIF ]%%
+
+      <form id="registrationForm" method="post" action="%%=RequestParameter('PAGEURL')=%%" novalidate>
+        <input type="hidden" name="formAction" value="register">
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="firstName" class="form-label">First Name <span class="required-marker">*</span></label>
+            <input type="text" class="form-control" id="firstName" name="firstName" required
+                   value="%%=v(@firstName)=%%">
+            <div class="invalid-feedback">First name is required.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="lastName" class="form-label">Last Name <span class="required-marker">*</span></label>
+            <input type="text" class="form-control" id="lastName" name="lastName" required
+                   value="%%=v(@lastName)=%%">
+            <div class="invalid-feedback">Last name is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="emailAddress" class="form-label">Email Address <span class="required-marker">*</span></label>
+          <input type="email" class="form-control" id="emailAddress" name="emailAddress" required
+                 value="%%=v(@email)=%%">
+          <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="mobilePhone" class="form-label">Mobile Phone</label>
+            <input type="tel" class="form-control" id="mobilePhone" name="mobilePhone"
+                   placeholder="(555) 123-4567" value="%%=v(@mobilePhone)=%%">
+            <div class="invalid-feedback">Please enter a valid 10-digit phone number.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="dateOfBirth" class="form-label">Date of Birth <span class="required-marker">*</span></label>
+            <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" required
+                   value="%%=v(@dob)=%%">
+            <div class="invalid-feedback">Date of birth is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="clinicLocation" class="form-label">Preferred Clinic Location</label>
+          <select class="form-select" id="clinicLocation" name="clinicLocation">
+            <option value="Meridian Health - Riverside Clinic">Meridian Health – Riverside Clinic</option>
+            <option value="Meridian Health - Lakeside Clinic">Meridian Health – Lakeside Clinic</option>
+            <option value="Meridian Health - Downtown Clinic">Meridian Health – Downtown Clinic</option>
+          </select>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="emailOptIn" name="emailOptIn" value="true" checked>
+          <label class="form-check-label" for="emailOptIn">I consent to receive email communications regarding my care.</label>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="smsOptIn" name="smsOptIn" value="true">
+          <label class="form-check-label" for="smsOptIn">I consent to receive SMS text reminders.</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary-brand w-100 py-2" aria-label="Submit patient registration form">
+          Complete Registration
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS bundle via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Client-side validation (Bootstrap "was-validated" pattern).
+    // Note: server-side AMPscript validation above is authoritative;
+    // this only improves UX by giving immediate feedback.
+    (function () {
+      'use strict';
+      var form = document.getElementById('registrationForm');
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!--
+  Content Block: Health_Tips_Block
+  Customer Key: MERIDIAN_HEALTH_TIPS_BLOCK
+  Purpose: Reusable "article card" used to render a single health tip/article
+           preview within the Monthly Health Newsletter. Instantiate this
+           block multiple times (once per article) inside the Newsletter
+           Template's article-N slots.
+  Parameters (replace when instantiating): {{ARTICLE_IMAGE_URL}},
+           {{ARTICLE_IMAGE_ALT}}, {{ARTICLE_TITLE}}, {{ARTICLE_SUMMARY}},
+           {{ARTICLE_URL}}
+-->
+<div class="article-card" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 20px;">
+  <img src="{{ARTICLE_IMAGE_URL}}" width="600" alt="{{ARTICLE_IMAGE_ALT}}" style="display:block; width:100%; height:auto;">
+  <div style="padding: 16px 20px;">
+    <h2 style="font-size:18px; margin:0 0 8px 0; color:#0b4f6c; font-family:Arial,Helvetica,sans-serif;">{{ARTICLE_TITLE}}</h2>
+    <p style="margin:0 0 12px 0; font-size:15px; line-height:1.5; color:#1a1a1a;">{{ARTICLE_SUMMARY}}</p>
+    <a href="{{ARTICLE_URL}}" style="color:#0b4f6c; font-weight:bold; text-decoration:underline;">Read more &rarr;</a>
+  </div>
+</div>

@@ -1,0 +1,155 @@
+<!--
+  Email: Appointment_Reminder_Email (used for 72HR / 24HR / 2HR cadences)
+  Purpose: Reminds a patient of an upcoming appointment with date, time,
+           provider, and location details.
+  Audience Source: sql/01_Upcoming_Appointments.sql
+  Personalization: AMPscript formats AppointmentDate, conditionally renders
+                    telehealth vs. in-person instructions, and builds a
+                    confirmation CloudPage deep link with query string params.
+-->
+%%[
+  VAR @firstName, @displayName, @apptType, @apptDateRaw, @apptDateFormatted, @apptTimeFormatted
+  VAR @providerName, @clinicLocation, @isTelehealth, @appointmentId, @patientId, @confirmUrl
+
+  SET @firstName      = AttributeValue("FirstName")
+  SET @displayName     = IIF(EMPTY(@firstName), "there", @firstName)
+  SET @apptType        = AttributeValue("AppointmentType")
+  SET @apptDateRaw      = AttributeValue("AppointmentDate")
+  SET @providerName     = AttributeValue("ProviderName")
+  SET @clinicLocation    = AttributeValue("ClinicLocation")
+  SET @isTelehealth       = AttributeValue("IsTelehealth")
+  SET @appointmentId       = AttributeValue("AppointmentID")
+  SET @patientId            = AttributeValue("PatientID")
+
+  /* Format the appointment date/time for human-readable display */
+  SET @apptDateFormatted = FormatDate(@apptDateRaw, "EEEE, MMMM d, yyyy")
+  SET @apptTimeFormatted = FormatDate(@apptDateRaw, "h:mm a")
+
+  /* Build the appointment confirmation CloudPage URL with URL-encoded params */
+  SET @confirmUrl = Concat("https://pages.example.com/appointment-confirmation?apptid=", @appointmentId, "&patientid=", @patientId)
+]%%
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Appointment Reminder</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 16px 0; line-height: 1.5; font-size: 16px; }
+    a { color: #0b4f6c; }
+    .btn-primary { background-color: #0b4f6c; border-radius: 6px; color: #ffffff !important; display: inline-block; font-size: 16px; font-weight: bold; padding: 14px 28px; text-decoration: none !important; }
+    .btn-secondary { background-color: #ffffff; border: 2px solid #0b4f6c; border-radius: 6px; color: #0b4f6c !important; display: inline-block; font-size: 16px; font-weight: bold; padding: 12px 26px; text-decoration: none !important; }
+    .details-table td { padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 15px; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      .stack-column { display: block !important; width: 100% !important; text-align: center !important; padding-bottom: 12px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card { background-color: #1e1e1e !important; }
+      .email-body, p, li, .details-table td { color: #e6e6e6 !important; border-bottom-color: #333333 !important; }
+      h1, h2 { color: #6fb8d2 !important; }
+      a { color: #6fb8d2 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card { background-color: #1e1e1e !important; }
+    [data-ogsc] .email-body, [data-ogsc] p, [data-ogsc] .details-table td { color: #e6e6e6 !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    Reminder: your %%=v(@apptType)=%% is on %%=v(@apptDateFormatted)=%% at %%=v(@apptTimeFormatted)=%%.
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+          <tr>
+            <td align="center" style="padding: 8px 0 24px 0;">
+              <img src="https://image.example.com/meridian-health/logo-lockup.png" width="220" alt="Meridian Health Partners logo" style="display:block; width:220px; max-width:70%; height:auto;">
+            </td>
+          </tr>
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px; overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#0b4f6c; padding: 28px 24px;">
+                    <h1 style="color:#ffffff; font-size:24px;">Appointment Reminder</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="email-body fluid-padding" style="padding: 32px 40px 8px 40px;">
+                    <p>Hi %%=v(@displayName)=%%, this is a friendly reminder about your upcoming appointment.</p>
+
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="details-table">
+                      <tr>
+                        <td style="font-weight:bold; width:40%;">Appointment Type</td>
+                        <td>%%=v(@apptType)=%%</td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:bold;">Date</td>
+                        <td>%%=v(@apptDateFormatted)=%%</td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:bold;">Time</td>
+                        <td>%%=v(@apptTimeFormatted)=%%</td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:bold;">Provider</td>
+                        <td>%%=v(@providerName)=%%</td>
+                      </tr>
+                      <tr>
+                        <td style="font-weight:bold; border-bottom:none;">Location</td>
+                        <td style="border-bottom:none;">
+                          %%[ IF @isTelehealth == "true" OR @isTelehealth == "1" THEN ]%%
+                            Telehealth Video Visit (link sent 15 minutes prior)
+                          %%[ ELSE ]%%
+                            %%=v(@clinicLocation)=%%
+                          %%[ ENDIF ]%%
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding: 28px 40px 40px 40px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="stack-column" style="padding-right:8px;">
+                          <a href="%%=RedirectTo(@confirmUrl)=%%" class="btn-primary" role="button" aria-label="Confirm your appointment">Confirm Appointment</a>
+                        </td>
+                        <td class="stack-column" style="padding-left:8px;">
+                          <a href="https://pages.example.com/appointment-confirmation?apptid=%%=RedirectTo(@appointmentId)=%%&action=reschedule" class="btn-secondary" role="button" aria-label="Reschedule your appointment">Reschedule</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000</p>
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">This is a fictional portfolio communication. No real patient data was used.</p>
+              <p style="font-size:12px; color:#6b7280; margin:0;">
+                <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" style="color:#6b7280;">Manage Preferences</a>
+                &nbsp;|&nbsp;
+                <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

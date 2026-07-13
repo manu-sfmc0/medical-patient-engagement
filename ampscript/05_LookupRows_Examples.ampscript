@@ -1,0 +1,65 @@
+/* ==============================================================================
+   Snippet: LookupRows and LookupRow Examples
+   Purpose: Demonstrates retrieving related records from Data Extensions at
+            render time (e.g., pulling a patient's upcoming appointment or
+            preference settings) rather than relying solely on the send's
+            entry data extension.
+   Functions covered: LookupRows(), LookupRow(), Row(), Field(), RowCount()
+   ============================================================================== */
+%%[
+
+  VAR @patientId, @rowsFound, @rowCount, @i, @thisApptType, @thisApptDate
+
+  SET @patientId = AttributeValue("PatientID")
+
+  /* --------------------------------------------------------------------------
+     LookupRows() returns ALL matching rows as a Rows collection.
+     Here we retrieve every upcoming, non-cancelled appointment for this patient
+     so we can render a mini "your upcoming visits" list in the email.
+     Syntax: LookupRows(DataExtensionName, FilterField1, FilterValue1, [FilterField2, FilterValue2...])
+     -------------------------------------------------------------------------- */
+  SET @rowsFound = LookupRows("Appointment_Schedule", "PatientID", @patientId, "AppointmentStatus", "Scheduled")
+  SET @rowCount  = RowCount(@rowsFound)
+
+]%%
+
+<!-- ============================================================================
+     Loop through the returned rows and render each appointment.
+     FOR loops in AMPscript are 1-indexed.
+     ============================================================================ -->
+%%[ IF @rowCount > 0 THEN ]%%
+  <ul>
+  %%[ FOR @i = 1 TO @rowCount DO ]%%
+    %%[
+      VAR @currentRow
+      SET @currentRow    = Row(@rowsFound, @i)
+      SET @thisApptType  = Field(@currentRow, "AppointmentType")
+      SET @thisApptDate  = FormatDate(Field(@currentRow, "AppointmentDate"), "MMM d, yyyy 'at' h:mm a")
+    ]%%
+    <li>%%=v(@thisApptType)=%% &mdash; %%=v(@thisApptDate)=%%</li>
+  %%[ NEXT @i ]%%
+  </ul>
+%%[ ELSE ]%%
+  <p>You have no upcoming appointments scheduled.</p>
+%%[ ENDIF ]%%
+
+/* ==============================================================================
+   LookupRow() (singular) returns only the FIRST matching row — ideal for
+   1:1 lookups such as Patient_Preferences, which has exactly one row per patient.
+   ============================================================================== */
+%%[
+
+  VAR @prefRow, @newsletterOptIn, @preferredChannel
+
+  SET @prefRow = LookupRow("Patient_Preferences", "PatientID", @patientId)
+
+  /* Defensive check: LookupRow returns an empty row-set object if no match is found */
+  IF NOT EMPTY(@prefRow) THEN
+    SET @newsletterOptIn  = Field(@prefRow, "NewsletterOptIn")
+    SET @preferredChannel = Field(@prefRow, "PreferredChannel")
+  ELSE
+    SET @newsletterOptIn  = false
+    SET @preferredChannel = "Email"
+  ENDIF
+
+]%%

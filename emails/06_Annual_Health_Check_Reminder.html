@@ -1,0 +1,133 @@
+<!--
+  Email: Annual_Health_Check_Reminder_Email
+  Purpose: Encourages a patient to schedule their annual wellness checkup.
+  Audience Source: sql/03_Patients_Due_Annual_Checkup.sql
+  Personalization: Dynamically adjusts urgency copy based on
+                    MonthsSinceLastCheckup.
+-->
+%%[
+  VAR @firstName, @displayName, @lastCheckupDateRaw, @lastCheckupFormatted
+  VAR @monthsSince, @providerName, @clinicLocation, @patientId, @urgencyCopy
+
+  SET @firstName          = AttributeValue("FirstName")
+  SET @displayName          = IIF(EMPTY(@firstName), "there", @firstName)
+  SET @lastCheckupDateRaw     = AttributeValue("LastCheckupDate")
+  SET @monthsSince              = AttributeValue("MonthsSinceLastCheckup")
+  SET @providerName               = AttributeValue("PrimaryCareProvider")
+  SET @clinicLocation               = AttributeValue("PreferredClinicLocation")
+  SET @patientId                      = AttributeValue("PatientID")
+
+  SET @lastCheckupFormatted = FormatDate(@lastCheckupDateRaw, "MMMM yyyy")
+
+  IF EMPTY(@clinicLocation) THEN
+    SET @clinicLocation = "your nearest Meridian Health Partners clinic"
+  ENDIF
+  IF EMPTY(@providerName) THEN
+    SET @providerName = "your care team"
+  ENDIF
+
+  /* Urgency copy varies based on how overdue the patient is */
+  IF @monthsSince >= 18 THEN
+    SET @urgencyCopy = "It's been well over a year since your last checkup — let's get you back on track."
+  ELSE IF @monthsSince >= 12 THEN
+    SET @urgencyCopy = "It's time for your annual wellness visit."
+  ELSE
+    SET @urgencyCopy = "Your annual wellness visit is coming up soon."
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Annual Health Check Reminder</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 16px 0; line-height: 1.5; font-size: 16px; }
+    a { color: #0b4f6c; }
+    .btn-primary { background-color: #0b4f6c; border-radius: 6px; color: #ffffff !important; display: inline-block; font-size: 16px; font-weight: bold; padding: 14px 28px; text-decoration: none !important; }
+    .checklist td { padding: 6px 0; font-size: 15px; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card { background-color: #1e1e1e !important; }
+      .email-body, p, .checklist td { color: #e6e6e6 !important; }
+      h1, h2 { color: #6fb8d2 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card { background-color: #1e1e1e !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    %%=v(@urgencyCopy)=%%
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+          <tr>
+            <td align="center" style="padding: 8px 0 24px 0;">
+              <img src="https://image.example.com/meridian-health/logo-lockup.png" width="220" alt="Meridian Health Partners logo" style="display:block; width:220px; max-width:70%; height:auto;">
+            </td>
+          </tr>
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px; overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#0b4f6c; padding: 28px 24px;">
+                    <h1 style="color:#ffffff; font-size:24px;">Time for Your Annual Checkup</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="email-body fluid-padding" style="padding: 32px 40px 8px 40px;">
+                    <p>Hi %%=v(@displayName)=%%, %%=v(@urgencyCopy)=%%</p>
+                    <p>Your last annual checkup on record was <strong>%%=v(@lastCheckupFormatted)=%%</strong>. Regular wellness visits help catch potential health issues early.</p>
+
+                    <h2 style="font-size:16px; margin-top:20px;">Your annual visit typically includes:</h2>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="checklist">
+                      <tr><td>&#10003;&nbsp; A full physical examination</td></tr>
+                      <tr><td>&#10003;&nbsp; Blood pressure and vitals check</td></tr>
+                      <tr><td>&#10003;&nbsp; Routine bloodwork (as recommended)</td></tr>
+                      <tr><td>&#10003;&nbsp; Review of your vaccination schedule</td></tr>
+                    </table>
+
+                    <p style="margin-top:20px;">We recommend scheduling with %%=v(@providerName)=%% at %%=v(@clinicLocation)=%%.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding: 8px 40px 40px 40px;">
+                    <a href="https://pages.example.com/appointment-confirmation?action=schedule&type=annual-checkup&patientid=%%=RedirectTo(@patientId)=%%" class="btn-primary" role="button" aria-label="Schedule your annual checkup">
+                      Schedule My Checkup
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000</p>
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">This is a fictional portfolio communication. No real patient data was used.</p>
+              <p style="font-size:12px; color:#6b7280; margin:0;">
+                <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" style="color:#6b7280;">Manage Preferences</a>
+                &nbsp;|&nbsp;
+                <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

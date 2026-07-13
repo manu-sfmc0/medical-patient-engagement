@@ -1,0 +1,109 @@
+<!--
+  Email: Birthday_Wishes_Email
+  Purpose: Sends a warm birthday greeting to active patients, with a soft
+           nudge toward preventive care (annual checkup) if it's been a while.
+  Audience Source: Conceptually driven by a daily SQL query matching
+                    MONTH(DateOfBirth)/DAY(DateOfBirth) to today's date on
+                    Patient_Master (not included as a separate SQL file since
+                    it follows the same pattern as sql/07 with a date-part
+                    match instead of a range).
+  Personalization: AMPscript calculates the patient's new age from DateOfBirth.
+-->
+%%[
+  VAR @firstName, @displayName, @dobRaw, @age, @patientId
+
+  SET @firstName    = AttributeValue("FirstName")
+  SET @displayName   = IIF(EMPTY(@firstName), "friend", @firstName)
+  SET @dobRaw         = AttributeValue("DateOfBirth")
+  SET @patientId        = AttributeValue("PatientID")
+
+  /* Calculate age turning today based on DateOfBirth and the current system date */
+  SET @age = DATEDIFF("yyyy", @dobRaw, Now())
+]%%
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Happy Birthday from Meridian Health Partners</title>
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    body { margin: 0; padding: 0; background-color: #f2f5f7; }
+    img { border: 0; height: auto; }
+    .email-body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; }
+    h1, h2 { font-family: Arial, Helvetica, sans-serif; color: #0b4f6c; margin: 0 0 12px 0; }
+    p { margin: 0 0 16px 0; line-height: 1.5; font-size: 16px; }
+    a { color: #0b4f6c; }
+    .btn-primary { background-color: #0b4f6c; border-radius: 6px; color: #ffffff !important; display: inline-block; font-size: 16px; font-weight: bold; padding: 14px 28px; text-decoration: none !important; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .fluid-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      h1 { font-size: 24px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #121212 !important; }
+      .email-card { background-color: #1e1e1e !important; }
+      .email-body, p { color: #e6e6e6 !important; }
+      h1, h2 { color: #6fb8d2 !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #121212 !important; }
+    [data-ogsc] .email-card { background-color: #1e1e1e !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#f2f5f7;">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    Happy Birthday, %%=v(@displayName)=%%! Wishing you a year of great health.
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#f2f5f7;">
+    <tr>
+      <td align="center" style="padding: 24px 12px;">
+        <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
+          <tr>
+            <td align="center" style="padding: 8px 0 24px 0;">
+              <img src="https://image.example.com/meridian-health/logo-lockup.png" width="220" alt="Meridian Health Partners logo" style="display:block; width:220px; max-width:70%; height:auto;">
+            </td>
+          </tr>
+          <tr>
+            <td class="email-card" style="background-color:#ffffff; border-radius:8px; overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#0b4f6c; padding: 40px 24px;">
+                    <img src="https://image.example.com/meridian-health/birthday-cake-icon.png" width="64" alt="" role="presentation" style="display:block; margin: 0 auto 12px auto;">
+                    <h1 style="color:#ffffff; font-size:28px;">Happy Birthday, %%=v(@displayName)=%%!</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" class="email-body fluid-padding" style="padding: 32px 40px 8px 40px;">
+                    <p>The entire team at Meridian Health Partners wishes you a very happy %%=v(@age)=%%th birthday. We hope this year brings you health, happiness, and everything in between.</p>
+                    <p>As a reminder, taking a little time for your wellness is one of the best gifts you can give yourself. If it's been a while since your last visit, now's a great time to schedule one.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding: 8px 40px 40px 40px;">
+                    <a href="https://pages.example.com/appointment-confirmation?action=schedule&type=annual-checkup&patientid=%%=RedirectTo(@patientId)=%%" class="btn-primary" role="button" aria-label="Schedule your wellness visit">
+                      Schedule a Wellness Visit
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000</p>
+              <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">This is a fictional portfolio communication. No real patient data was used.</p>
+              <p style="font-size:12px; color:#6b7280; margin:0;">
+                <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" style="color:#6b7280;">Manage Preferences</a>
+                &nbsp;|&nbsp;
+                <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

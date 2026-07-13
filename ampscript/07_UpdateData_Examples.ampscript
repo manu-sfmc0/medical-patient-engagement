@@ -1,0 +1,63 @@
+/* ==============================================================================
+   Snippet: UpdateData Examples
+   Purpose: Demonstrates writing back to Data Extensions from AMPscript —
+            e.g., marking a reminder as sent, or recording an appointment
+            confirmation triggered from an email link click (via a tracked
+            redirect landing on a CloudPage that then runs this logic).
+   Function covered: UpdateData()
+   Syntax: UpdateData(DataExtensionName, PrimaryKeyField1, PrimaryKeyValue1, [...],
+                       UpdateField1, UpdateValue1, [...])
+   ============================================================================== */
+%%[
+
+  VAR @appointmentId, @updateResult
+
+  SET @appointmentId = RequestParameter("apptid")   /* e.g., passed via CloudPage query string */
+
+  /* --------------------------------------------------------------------------
+     Defensive check: never attempt a DE write without validating the key
+     value first. Prevents accidental blank-key updates.
+     -------------------------------------------------------------------------- */
+  IF NOT EMPTY(@appointmentId) THEN
+
+    /* Mark the 72-hour reminder as sent for this appointment */
+    SET @updateResult = UpdateData(
+      "Appointment_Schedule",
+      "AppointmentID", @appointmentId,
+      "ReminderSent72HR", "true",
+      "ModifiedDate", Now()
+    )
+
+    /* UpdateData() returns the number of rows affected (0 or 1 for a
+       single-key update). Always check the result before assuming success. */
+    IF @updateResult == 0 THEN
+      /* No matching row was found/updated — log for troubleshooting.
+         See ampscript/09_Error_Handling_And_Redirect.ampscript for the logging pattern. */
+      SET @updateResult = "NO_MATCHING_ROW"
+    ENDIF
+
+  ENDIF
+
+]%%
+
+/* ==============================================================================
+   Second example: recording an appointment confirmation from a CloudPage
+   button click, updating multiple fields in a single call.
+   ============================================================================== */
+%%[
+
+  VAR @confirmApptId, @confirmResult
+
+  SET @confirmApptId = RequestParameter("apptid")
+
+  IF NOT EMPTY(@confirmApptId) THEN
+    SET @confirmResult = UpdateData(
+      "Appointment_Schedule",
+      "AppointmentID", @confirmApptId,
+      "AppointmentStatus", "Confirmed",
+      "ConfirmationReceivedDate", Now(),
+      "ModifiedDate", Now()
+    )
+  ENDIF
+
+]%%

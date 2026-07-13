@@ -1,0 +1,77 @@
+{
+  "dataExtensionName": "Patient_Master",
+  "description": "Master record for each fictional patient. Central hub Data Extension referenced by all other patient-related Data Extensions via PatientID. Serves as the sendable entity for all patient email/SMS communications.",
+  "customerKey": "PATIENT_MASTER_DE",
+  "isSendable": true,
+  "sendableSubscriberField": "SubscriberKey",
+  "sendableRelatedField": "EmailAddress",
+  "primaryKey": ["PatientID"],
+  "retentionPolicy": {
+    "policy": "Retain while patient is Active; move to archive Data Extension and delete from production DE 7 years after LastActivityDate if patient status is Inactive or Deceased.",
+    "retentionPeriodValue": 7,
+    "retentionPeriodUnit": "Years",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": true,
+    "basedOnField": "LastActivityDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Appointment_Schedule",
+      "type": "one-to-many",
+      "joinField": "PatientID"
+    },
+    {
+      "relatedDataExtension": "Patient_Preferences",
+      "type": "one-to-one",
+      "joinField": "PatientID"
+    },
+    {
+      "relatedDataExtension": "Prescription_History",
+      "type": "one-to-many",
+      "joinField": "PatientID"
+    },
+    {
+      "relatedDataExtension": "Vaccination_Records",
+      "type": "one-to-many",
+      "joinField": "PatientID"
+    },
+    {
+      "relatedDataExtension": "Health_Newsletter_Subscribers",
+      "type": "one-to-many",
+      "joinField": "PatientID"
+    },
+    {
+      "relatedDataExtension": "Send_Log",
+      "type": "one-to-many",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": false, "description": "Unique synthetic patient identifier (e.g., PT-000001)." },
+    { "name": "SubscriberKey", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "SFMC Subscriber Key, mirrors PatientID for 1:1 mapping." },
+    { "name": "EmailAddress", "type": "EmailAddress", "length": 254, "isPrimaryKey": false, "isNullable": false, "description": "Patient's primary email address; used as sendable relationship field." },
+    { "name": "FirstName", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Patient first name." },
+    { "name": "LastName", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Patient last name." },
+    { "name": "PreferredName", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": true, "description": "Preferred first name/nickname for personalization." },
+    { "name": "DateOfBirth", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Patient date of birth (used for birthday emails and age-based logic)." },
+    { "name": "Gender", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": true, "description": "Self-reported gender." },
+    { "name": "MobilePhone", "type": "Phone", "length": 20, "isPrimaryKey": false, "isNullable": true, "description": "Mobile number for SMS reminders (E.164 format)." },
+    { "name": "HomePhone", "type": "Phone", "length": 20, "isPrimaryKey": false, "isNullable": true, "description": "Alternate/home phone number." },
+    { "name": "AddressLine1", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Street address line 1." },
+    { "name": "AddressLine2", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Street address line 2 (apt/suite)." },
+    { "name": "City", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": true, "description": "City." },
+    { "name": "State", "type": "Text", "length": 2, "isPrimaryKey": false, "isNullable": true, "description": "US state abbreviation." },
+    { "name": "PostalCode", "type": "Text", "length": 10, "isPrimaryKey": false, "isNullable": true, "description": "ZIP/postal code." },
+    { "name": "PreferredClinicLocation", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Name of the patient's home clinic location (fictional, e.g., 'Meridian Health – Riverside Clinic')." },
+    { "name": "PrimaryCareProvider", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Name of assigned fictional primary care provider." },
+    { "name": "PatientStatus", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Active, Inactive, or Deceased." },
+    { "name": "RegistrationDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Date the patient registered with the fictional provider." },
+    { "name": "LastVisitDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Date of the patient's most recent completed appointment." },
+    { "name": "LastActivityDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Most recent activity of any kind (visit, email open, profile update). Used for retention calculation." },
+    { "name": "EmailOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Master email consent flag (defaultValue: false)." },
+    { "name": "SMSOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Master SMS consent flag (defaultValue: false)." },
+    { "name": "Locale", "type": "Locale", "isPrimaryKey": false, "isNullable": false, "description": "Patient's preferred locale, e.g., en-US." },
+    { "name": "CreatedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record creation timestamp." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record last modified timestamp." }
+  ]
+}

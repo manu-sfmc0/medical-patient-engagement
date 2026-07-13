@@ -1,0 +1,145 @@
+%%[
+  /* ==============================================================================
+     CloudPage: Appointment Confirmation
+     Purpose: Landing page reached via the "Confirm Appointment" link in the
+              Appointment Reminder email (see emails/02_Appointment_Reminder.html).
+              Displays appointment details and lets the patient confirm,
+              reschedule (redirects to scheduling), or cancel.
+     ============================================================================== */
+
+  VAR @appointmentId, @action, @apptRow, @isValidAppt
+  VAR @apptType, @apptDateRaw, @apptDateFormatted, @apptTimeFormatted, @providerName, @clinicLocation
+  VAR @patientId, @confirmSuccess, @cancelSuccess, @cancellationReason
+
+  SET @appointmentId = RequestParameter("apptid")
+  SET @action         = RequestParameter("action")
+  SET @isValidAppt     = false
+  SET @confirmSuccess    = false
+  SET @cancelSuccess       = false
+
+  IF NOT EMPTY(@appointmentId) THEN
+    SET @apptRow = LookupRow("Appointment_Schedule", "AppointmentID", @appointmentId)
+    IF NOT EMPTY(@apptRow) THEN
+      SET @isValidAppt        = true
+      SET @patientId            = Field(@apptRow, "PatientID")
+      SET @apptType               = Field(@apptRow, "AppointmentType")
+      SET @apptDateRaw               = Field(@apptRow, "AppointmentDate")
+      SET @providerName                = Field(@apptRow, "ProviderName")
+      SET @clinicLocation                = Field(@apptRow, "ClinicLocation")
+      SET @apptDateFormatted                = FormatDate(@apptDateRaw, "EEEE, MMMM d, yyyy")
+      SET @apptTimeFormatted                  = FormatDate(@apptDateRaw, "h:mm a")
+    ENDIF
+  ENDIF
+
+  /* Handle the "confirm" action submitted via the button below */
+  IF @isValidAppt AND @action == "confirm" THEN
+    UpdateData(
+      "Appointment_Schedule",
+      "AppointmentID", @appointmentId,
+      "AppointmentStatus", "Confirmed",
+      "ConfirmationReceivedDate", Now(),
+      "ModifiedDate", Now()
+    )
+    SET @confirmSuccess = true
+  ENDIF
+
+  /* Handle the "cancel" action submitted via the cancellation form */
+  IF @isValidAppt AND @action == "cancel" THEN
+    SET @cancellationReason = RequestParameter("cancellationReason")
+    UpdateData(
+      "Appointment_Schedule",
+      "AppointmentID", @appointmentId,
+      "AppointmentStatus", "Cancelled",
+      "CancellationReason", @cancellationReason,
+      "ModifiedDate", Now()
+    )
+    SET @cancelSuccess = true
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment Confirmation | Meridian Health Partners</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f2f5f7; font-family: Arial, Helvetica, sans-serif; }
+    .confirm-card { max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 32px; }
+    .brand-header { color: #0b4f6c; font-weight: bold; }
+    .btn-primary-brand { background-color: #0b4f6c; border-color: #0b4f6c; }
+    .btn-primary-brand:hover { background-color: #093c53; border-color: #093c53; }
+    .btn-outline-brand { color: #0b4f6c; border-color: #0b4f6c; }
+    .detail-row { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #e6e6e6; }
+      .confirm-card { background-color: #1e1e1e; color: #e6e6e6; }
+      .detail-row { border-bottom-color: #333; }
+      .form-control { background-color: #2a2a2a; color: #e6e6e6; border-color: #444; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="confirm-card">
+      <h1 class="brand-header h3 mb-1">Meridian Health Partners</h1>
+      <p class="text-muted mb-4">Appointment Confirmation</p>
+
+      <div class="alert alert-warning" role="alert" style="font-size:13px;">
+        This is a fictional portfolio demo page.
+      </div>
+
+      %%[ IF NOT @isValidAppt THEN ]%%
+        <div class="alert alert-danger" role="alert">
+          We couldn't find this appointment. The link may have expired. Please contact us to reschedule.
+        </div>
+      %%[ ELSE ]%%
+
+        %%[ IF @confirmSuccess THEN ]%%
+        <div class="alert alert-success" role="alert" aria-live="polite">&#10003; Your appointment is confirmed. See you soon!</div>
+        %%[ ENDIF ]%%
+
+        %%[ IF @cancelSuccess THEN ]%%
+        <div class="alert alert-info" role="alert" aria-live="polite">Your appointment has been cancelled. We hope to see you again soon.</div>
+        %%[ ENDIF ]%%
+
+        %%[ IF NOT @confirmSuccess AND NOT @cancelSuccess THEN ]%%
+        <div class="detail-row d-flex justify-content-between"><span class="fw-bold">Type</span><span>%%=v(@apptType)=%%</span></div>
+        <div class="detail-row d-flex justify-content-between"><span class="fw-bold">Date</span><span>%%=v(@apptDateFormatted)=%%</span></div>
+        <div class="detail-row d-flex justify-content-between"><span class="fw-bold">Time</span><span>%%=v(@apptTimeFormatted)=%%</span></div>
+        <div class="detail-row d-flex justify-content-between"><span class="fw-bold">Provider</span><span>%%=v(@providerName)=%%</span></div>
+        <div class="detail-row d-flex justify-content-between mb-4"><span class="fw-bold">Location</span><span>%%=v(@clinicLocation)=%%</span></div>
+
+        <form method="post" action="%%=RequestParameter('PAGEURL')=%%&apptid=%%=v(@appointmentId)=%%&action=confirm" class="mb-3">
+          <button type="submit" class="btn btn-primary-brand w-100 py-2" aria-label="Confirm this appointment">
+            Confirm This Appointment
+          </button>
+        </form>
+
+        <button class="btn btn-outline-brand w-100 mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#cancelSection" aria-expanded="false" aria-controls="cancelSection">
+          I need to cancel or reschedule
+        </button>
+
+        <div class="collapse" id="cancelSection">
+          <form id="cancelForm" method="post" action="%%=RequestParameter('PAGEURL')=%%&apptid=%%=v(@appointmentId)=%%&action=cancel" novalidate>
+            <div class="mb-3">
+              <label for="cancellationReason" class="form-label">Reason for cancellation (optional)</label>
+              <select class="form-select" id="cancellationReason" name="cancellationReason">
+                <option value="Schedule conflict">Schedule conflict</option>
+                <option value="Feeling better">Feeling better</option>
+                <option value="Rescheduling for a different date">Rescheduling for a different date</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-danger w-100" aria-label="Cancel this appointment">Cancel Appointment</button>
+          </form>
+        </div>
+        %%[ ENDIF ]%%
+
+      %%[ ENDIF ]%%
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

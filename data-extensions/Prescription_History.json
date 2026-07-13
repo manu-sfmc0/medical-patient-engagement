@@ -1,0 +1,38 @@
+{
+  "dataExtensionName": "Prescription_History",
+  "description": "Stores fictional prescription records used to calculate and trigger refill reminder communications based on days-supply-remaining.",
+  "customerKey": "PRESCRIPTION_HISTORY_DE",
+  "isSendable": false,
+  "primaryKey": ["PrescriptionID"],
+  "retentionPolicy": {
+    "policy": "Delete 7 years after LastFillDate in line with standard prescription record retention guidance.",
+    "retentionPeriodValue": 7,
+    "retentionPeriodUnit": "Years",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": true,
+    "basedOnField": "LastFillDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "many-to-one",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "PrescriptionID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": false, "description": "Unique synthetic prescription identifier (e.g., RX-0000001)." },
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": false, "isNullable": false, "description": "Foreign key to Patient_Master.PatientID." },
+    { "name": "MedicationName", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": false, "description": "Fictional medication name (generic/brand)." },
+    { "name": "Dosage", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Dosage strength, e.g., '10mg'." },
+    { "name": "PrescribingProvider", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": false, "description": "Fictional prescribing provider name." },
+    { "name": "PrescriptionDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Original date the prescription was issued." },
+    { "name": "LastFillDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Date of the most recent pharmacy fill." },
+    { "name": "DaysSupply", "type": "Number", "isPrimaryKey": false, "isNullable": false, "description": "Number of days the current fill is expected to last." },
+    { "name": "RefillsRemaining", "type": "Number", "isPrimaryKey": false, "isNullable": false, "description": "Number of refills remaining on the prescription." },
+    { "name": "IsActive", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Whether the prescription is currently active (defaultValue: true)." },
+    { "name": "PharmacyName", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Fictional pharmacy name where the prescription is filled." },
+    { "name": "RefillReminderSentDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Timestamp of the most recent refill reminder sent for this prescription." },
+    { "name": "CreatedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record creation timestamp." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record last modified timestamp." }
+  ]
+}

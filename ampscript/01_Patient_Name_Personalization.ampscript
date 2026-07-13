@@ -1,0 +1,42 @@
+/* ==============================================================================
+   Snippet: Patient Name Personalization
+   Purpose: Standard pattern for greeting a patient by their preferred name,
+            with safe fallbacks when data is missing. Reusable across every
+            email/CloudPage in this project.
+   Usage:   Drop this block near the top of any email/CloudPage, then use
+            %%=v(@displayName)=%% anywhere you need a personalized greeting.
+   ============================================================================== */
+%%[
+
+  /* Pull raw name fields from the triggered send / entry data extension row */
+  VAR @firstName, @preferredName, @lastName, @displayName, @fullName
+
+  SET @firstName     = AttributeValue("FirstName")
+  SET @preferredName = AttributeValue("PreferredName")
+  SET @lastName      = AttributeValue("LastName")
+
+  /* Priority order for the "display" name used in greetings:
+       1. PreferredName (patient-set nickname)
+       2. FirstName
+       3. Generic fallback ("there") so the email never renders blank/broken */
+  IF NOT EMPTY(@preferredName) THEN
+    SET @displayName = @preferredName
+  ELSE IF NOT EMPTY(@firstName) THEN
+    SET @displayName = @firstName
+  ELSE
+    SET @displayName = "there"
+  ENDIF
+
+  /* Build a full name string for use in formal contexts (e.g., PDF exports,
+     confirmation summaries) — only concatenate LastName if both parts exist */
+  IF NOT EMPTY(@firstName) AND NOT EMPTY(@lastName) THEN
+    SET @fullName = Concat(@firstName, " ", @lastName)
+  ELSE IF NOT EMPTY(@firstName) THEN
+    SET @fullName = @firstName
+  ELSE
+    SET @fullName = "Valued Patient"
+  ENDIF
+
+]%%
+<!-- Example usage in email body markup: -->
+<!-- <p>Hi %%=v(@displayName)=%%, thanks for being a Meridian Health Partners patient.</p> -->

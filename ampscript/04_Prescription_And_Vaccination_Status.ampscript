@@ -1,0 +1,60 @@
+/* ==============================================================================
+   Snippet: Prescription Status & Vaccination Status Display Logic
+   Purpose: Reusable conditional blocks for rendering medication refill status
+            and immunization status badges/copy consistently across emails
+            and CloudPages.
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   PART 1: Prescription Status
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @refillsRemaining, @daysUntilRunOut, @rxStatusLabel, @rxStatusColor
+
+  SET @refillsRemaining = AttributeValue("RefillsRemaining")
+  SET @daysUntilRunOut  = AttributeValue("DaysUntilRunOut")
+
+  IF @refillsRemaining <= 0 THEN
+    SET @rxStatusLabel = "Renewal Required"
+    SET @rxStatusColor = "#b3261e"          /* red - needs provider action */
+  ELSE IF @daysUntilRunOut <= 2 THEN
+    SET @rxStatusLabel = "Refill Urgently"
+    SET @rxStatusColor = "#d97706"          /* amber - time sensitive */
+  ELSE
+    SET @rxStatusLabel = "Refill Available"
+    SET @rxStatusColor = "#1e7e34"          /* green - routine */
+  ENDIF
+
+]%%
+<!-- Example usage: -->
+<!-- <span style="color:%%=v(@rxStatusColor)=%%; font-weight:bold;">%%=v(@rxStatusLabel)=%%</span> -->
+
+
+/* --------------------------------------------------------------------------
+   PART 2: Vaccination Status
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @vaxStatus, @vaxNextDueDate, @vaxStatusLabel, @vaxStatusColor
+
+  SET @vaxStatus       = AttributeValue("VaccinationStatus")   /* Completed, Due, Overdue, Scheduled */
+  SET @vaxNextDueDate  = AttributeValue("NextDueDate")
+
+  IF @vaxStatus == "Overdue" THEN
+    SET @vaxStatusLabel = "Overdue"
+    SET @vaxStatusColor = "#b3261e"
+  ELSE IF @vaxStatus == "Due" THEN
+    SET @vaxStatusLabel = Concat("Due ", FormatDate(@vaxNextDueDate, "MMM d"))
+    SET @vaxStatusColor = "#d97706"
+  ELSE IF @vaxStatus == "Scheduled" THEN
+    SET @vaxStatusLabel = "Scheduled"
+    SET @vaxStatusColor = "#0b4f6c"
+  ELSE
+    SET @vaxStatusLabel = "Up to Date"
+    SET @vaxStatusColor = "#1e7e34"
+  ENDIF
+
+]%%
+<!-- Example usage: -->
+<!-- <span style="color:%%=v(@vaxStatusColor)=%%; font-weight:bold;">%%=v(@vaxStatusLabel)=%%</span> -->

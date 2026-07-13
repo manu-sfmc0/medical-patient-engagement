@@ -1,0 +1,38 @@
+{
+  "dataExtensionName": "Patient_Preferences",
+  "description": "Stores channel, topic, and frequency communication preferences per patient, managed via the Patient Preference Center CloudPage. Referenced by AMPscript to suppress/filter content in every send.",
+  "customerKey": "PATIENT_PREFERENCES_DE",
+  "isSendable": false,
+  "primaryKey": ["PatientID"],
+  "retentionPolicy": {
+    "policy": "Retain for the lifetime of the associated active patient record; purge when Patient_Master record is purged.",
+    "retentionPeriodValue": 0,
+    "retentionPeriodUnit": "N/A - tied to parent record lifecycle",
+    "deleteAtEndOfRetentionPeriod": false,
+    "resetRetentionPeriodOnImport": false,
+    "basedOnField": "ModifiedDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "one-to-one",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": false, "description": "Foreign key / primary key, 1:1 with Patient_Master.PatientID." },
+    { "name": "PreferredChannel", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Email, SMS, or Both. Default: Email." },
+    { "name": "AppointmentRemindersOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for appointment reminder messages (defaultValue: true)." },
+    { "name": "PrescriptionRemindersOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for prescription refill reminders (defaultValue: true)." },
+    { "name": "VaccinationRemindersOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for vaccination reminders (defaultValue: true)." },
+    { "name": "AnnualCheckupRemindersOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for annual health check reminders (defaultValue: true)." },
+    { "name": "NewsletterOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for the monthly health tips newsletter (defaultValue: false)." },
+    { "name": "PromotionalOptIn", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Opt-in for promotional/wellness-program communications (defaultValue: false)." },
+    { "name": "PreferredContactTimeStart", "type": "Text", "length": 5, "isPrimaryKey": false, "isNullable": true, "description": "Earliest preferred contact time, 24hr format HH:mm, e.g., '08:00'." },
+    { "name": "PreferredContactTimeEnd", "type": "Text", "length": 5, "isPrimaryKey": false, "isNullable": true, "description": "Latest preferred contact time, 24hr format HH:mm, e.g., '18:00'." },
+    { "name": "PreferredLanguage", "type": "Text", "length": 10, "isPrimaryKey": false, "isNullable": false, "description": "ISO language code, e.g., 'en', 'es'. Default: 'en'." },
+    { "name": "DoNotContact", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Global suppression flag overriding all opt-ins (defaultValue: false)." },
+    { "name": "LastUpdatedSource", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": true, "description": "Source of last update: 'Preference Center', 'CSR', 'EHR Sync'." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Timestamp of the last preference update." }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "dataExtensionName": "Send_Log",
+  "description": "Audit/logging Data Extension capturing every message sent from the platform (email or SMS) for compliance auditing and the Monthly Engagement Report SQL query. Written to via SSJS/Automation Studio data extract activities after each send.",
+  "customerKey": "SEND_LOG_DE",
+  "isSendable": false,
+  "primaryKey": ["SendLogID"],
+  "retentionPolicy": {
+    "policy": "Delete 2 years after SendDate; sufficient for audit trail purposes while minimizing retained PII.",
+    "retentionPeriodValue": 2,
+    "retentionPeriodUnit": "Years",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": false,
+    "basedOnField": "SendDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "many-to-one",
+      "joinField": "PatientID"
+    }
+  ],
+  "fields": [
+    { "name": "SendLogID", "type": "Text", "length": 36, "isPrimaryKey": true, "isNullable": false, "description": "Unique GUID for the log entry, generated via SSJS Platform.Function.GUID()." },
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": false, "isNullable": false, "description": "Foreign key to Patient_Master.PatientID." },
+    { "name": "MessageType", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Appointment Reminder, Welcome, Annual Checkup Reminder, Vaccination Reminder, Prescription Refill Reminder, Newsletter, Birthday." },
+    { "name": "Channel", "type": "Text", "length": 10, "isPrimaryKey": false, "isNullable": false, "description": "Email or SMS." },
+    { "name": "EmailName", "type": "Text", "length": 100, "isPrimaryKey": false, "isNullable": true, "description": "Content Builder email asset name used for the send." },
+    { "name": "JobID", "type": "Number", "isPrimaryKey": false, "isNullable": true, "description": "SFMC Email Send Job ID for cross-reference with Email Studio tracking." },
+    { "name": "SendDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Timestamp the message was sent." },
+    { "name": "DeliveryStatus", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Sent, Delivered, Bounced, Failed." },
+    { "name": "OpenedFlag", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Whether the message was opened (defaultValue: false)." },
+    { "name": "ClickedFlag", "type": "Boolean", "isPrimaryKey": false, "isNullable": false, "description": "Whether a link in the message was clicked (defaultValue: false)." },
+    { "name": "RelatedRecordID", "type": "Text", "length": 18, "isPrimaryKey": false, "isNullable": true, "description": "ID of the related AppointmentID/PrescriptionID/VaccinationID that triggered the send, if applicable." },
+    { "name": "CreatedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record creation timestamp." }
+  ]
+}

@@ -1,0 +1,26 @@
+<!--
+  Content Block: Footer_Block
+  Customer Key: MERIDIAN_FOOTER_BLOCK
+  Purpose: Standard email footer with clinic address, fictional-data
+           disclaimer, preference center link, and unsubscribe link.
+           Wraps reusable-components/Compliance_Footer.html.
+  AMPscript dependency: expects @patientId to be set earlier in the send
+           (see ampscript/01_Patient_Name_Personalization.ampscript pattern).
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td class="fluid-padding" style="padding: 24px 40px; text-align:center;">
+      <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">
+        Meridian Health Partners &bull; 100 Wellness Way, Riverside, CA 90000
+      </p>
+      <p style="font-size:12px; color:#6b7280; margin:0 0 8px 0;">
+        This is a fictional portfolio communication. No real patient data was used.
+      </p>
+      <p style="font-size:12px; color:#6b7280; margin:0;">
+        <a href="https://pages.example.com/preference-center?patientid=%%=RedirectTo(@patientId)=%%" style="color:#6b7280;">Manage Preferences</a>
+        &nbsp;|&nbsp;
+        <a href="%%unsubscribe_center_url%%" style="color:#6b7280;">Unsubscribe</a>
+      </p>
+    </td>
+  </tr>
+</table>

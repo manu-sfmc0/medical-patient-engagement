@@ -1,0 +1,104 @@
+/* ==============================================================================
+   Snippet: Preference Center & Secure Profile Update Utility Functions
+   Purpose: Core AMPscript logic powering the Patient Preference Center and
+             Patient Profile Update CloudPages — reading current preferences,
+             validating form input, and writing changes back safely.
+   ============================================================================== */
+
+/* --------------------------------------------------------------------------
+   PART 1: Load current preferences for pre-populating the preference form
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @patientId, @prefRow, @currentChannel, @currentNewsletterOptIn
+  VAR @currentApptOptIn, @currentRxOptIn, @currentVaxOptIn, @currentCheckupOptIn
+
+  SET @patientId = RequestParameter("patientid")
+
+  IF NOT EMPTY(@patientId) THEN
+    SET @prefRow = LookupRow("Patient_Preferences", "PatientID", @patientId)
+
+    IF NOT EMPTY(@prefRow) THEN
+      SET @currentChannel          = Field(@prefRow, "PreferredChannel")
+      SET @currentNewsletterOptIn  = Field(@prefRow, "NewsletterOptIn")
+      SET @currentApptOptIn        = Field(@prefRow, "AppointmentRemindersOptIn")
+      SET @currentRxOptIn          = Field(@prefRow, "PrescriptionRemindersOptIn")
+      SET @currentVaxOptIn         = Field(@prefRow, "VaccinationRemindersOptIn")
+      SET @currentCheckupOptIn     = Field(@prefRow, "AnnualCheckupRemindersOptIn")
+    ENDIF
+  ENDIF
+
+]%%
+
+/* --------------------------------------------------------------------------
+   PART 2: Process the preference form submission (POST) with validation
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @formAction, @newChannel, @isValidChannel
+
+  SET @formAction = RequestParameter("formAction")
+
+  IF @formAction == "updatePreferences" THEN
+
+    SET @newChannel     = RequestParameter("preferredChannel")
+    SET @isValidChannel = false
+
+    /* Validate the submitted channel value against an explicit allow-list
+       rather than trusting raw form input directly — a core security/
+       data-quality best practice for any CloudPage form handler. */
+    IF @newChannel == "Email" OR @newChannel == "SMS" OR @newChannel == "Both" THEN
+      SET @isValidChannel = true
+    ENDIF
+
+    IF @isValidChannel AND NOT EMPTY(@patientId) THEN
+      UpdateData(
+        "Patient_Preferences",
+        "PatientID", @patientId,
+        "PreferredChannel", @newChannel,
+        "AppointmentRemindersOptIn", RequestParameter("apptOptIn"),
+        "PrescriptionRemindersOptIn", RequestParameter("rxOptIn"),
+        "VaccinationRemindersOptIn", RequestParameter("vaxOptIn"),
+        "AnnualCheckupRemindersOptIn", RequestParameter("checkupOptIn"),
+        "NewsletterOptIn", RequestParameter("newsletterOptIn"),
+        "LastUpdatedSource", "Preference Center",
+        "ModifiedDate", Now()
+      )
+    ENDIF
+
+  ENDIF
+
+]%%
+
+/* --------------------------------------------------------------------------
+   PART 3: Secure Profile Update — validate and update contact information
+   Demonstrates basic input validation utility patterns (email format,
+   required-field checks) before writing to Patient_Master.
+   -------------------------------------------------------------------------- */
+%%[
+
+  VAR @newEmail, @newMobilePhone, @isValidEmail, @updateProfileResult
+
+  SET @newEmail       = RequestParameter("emailAddress")
+  SET @newMobilePhone = RequestParameter("mobilePhone")
+
+  /* Simple email format validation utility using RegExMatch() */
+  SET @isValidEmail = RegExMatch(@newEmail, "^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+  IF @formAction == "updateProfile" AND NOT EMPTY(@patientId) THEN
+    IF @isValidEmail THEN
+      SET @updateProfileResult = UpdateData(
+        "Patient_Master",
+        "PatientID", @patientId,
+        "EmailAddress", @newEmail,
+        "MobilePhone", @newMobilePhone,
+        "ModifiedDate", Now()
+      )
+    ELSE
+      /* Invalid email — CloudPage should render an inline validation error
+         rather than attempting the write. See cloudpages/02_Patient_Profile_Update.html */
+      SET @updateProfileResult = "INVALID_EMAIL_FORMAT"
+    ENDIF
+  ENDIF
+
+]%%

@@ -1,0 +1,38 @@
+{
+  "dataExtensionName": "Health_Newsletter_Subscribers",
+  "description": "Sendable Data Extension tracking subscription status and topic interests for the monthly Health Tips newsletter. Supports self-service signup via the Newsletter Signup CloudPage, independent of full patient registration.",
+  "customerKey": "HEALTH_NEWSLETTER_SUBSCRIBERS_DE",
+  "isSendable": true,
+  "sendableSubscriberField": "SubscriberKey",
+  "sendableRelatedField": "EmailAddress",
+  "primaryKey": ["PatientID"],
+  "retentionPolicy": {
+    "policy": "Delete 90 days after UnsubscribeDate if SubscriptionStatus = 'Unsubscribed'; otherwise retain while subscription is active.",
+    "retentionPeriodValue": 90,
+    "retentionPeriodUnit": "Days",
+    "deleteAtEndOfRetentionPeriod": true,
+    "resetRetentionPeriodOnImport": false,
+    "basedOnField": "UnsubscribeDate"
+  },
+  "relationships": [
+    {
+      "relatedDataExtension": "Patient_Master",
+      "type": "many-to-one",
+      "joinField": "PatientID",
+      "notes": "PatientID may be null for standalone newsletter-only signups not yet linked to a full patient record."
+    }
+  ],
+  "fields": [
+    { "name": "PatientID", "type": "Text", "length": 18, "isPrimaryKey": true, "isNullable": true, "description": "Foreign key to Patient_Master.PatientID; nullable for newsletter-only signups." },
+    { "name": "SubscriberKey", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "SFMC Subscriber Key for the sendable relationship." },
+    { "name": "EmailAddress", "type": "EmailAddress", "length": 254, "isPrimaryKey": false, "isNullable": false, "description": "Subscriber email address." },
+    { "name": "FirstName", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": true, "description": "First name for personalization." },
+    { "name": "SubscriptionStatus", "type": "Text", "length": 20, "isPrimaryKey": false, "isNullable": false, "description": "Active, Unsubscribed, Bounced." },
+    { "name": "TopicsOfInterest", "type": "Text", "length": 255, "isPrimaryKey": false, "isNullable": true, "description": "Comma-separated topic interests, e.g., 'Nutrition,Cardiology,Pediatrics'." },
+    { "name": "SubscribeDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Date the subscriber opted in." },
+    { "name": "UnsubscribeDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Date the subscriber opted out, if applicable." },
+    { "name": "SubscriptionSource", "type": "Text", "length": 50, "isPrimaryKey": false, "isNullable": false, "description": "Newsletter Signup CloudPage, Patient Registration, Preference Center." },
+    { "name": "LastNewsletterSentDate", "type": "Date", "isPrimaryKey": false, "isNullable": true, "description": "Date of the most recent newsletter send to this subscriber." },
+    { "name": "ModifiedDate", "type": "Date", "isPrimaryKey": false, "isNullable": false, "description": "Record last modified timestamp." }
+  ]
+}

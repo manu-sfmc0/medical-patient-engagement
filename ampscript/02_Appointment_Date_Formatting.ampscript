@@ -1,0 +1,55 @@
+/* ==============================================================================
+   Snippet: Appointment Date Display & Date Formatting Utilities
+   Purpose: Consistent date/time formatting helpers used across all appointment,
+            vaccination, and prescription communications.
+   Covers:  Appointment Date Display + general-purpose Date Formatting utility.
+   ============================================================================== */
+%%[
+
+  VAR @apptDateRaw, @apptDateFormatted, @apptTimeFormatted, @apptDayOfWeek
+  VAR @daysUntilAppt, @isToday, @isTomorrow
+
+  SET @apptDateRaw = AttributeValue("AppointmentDate")
+
+  /* Long, human-friendly date format: "Monday, July 13, 2026" */
+  SET @apptDateFormatted = FormatDate(@apptDateRaw, "EEEE, MMMM d, yyyy")
+
+  /* 12-hour time format with AM/PM: "2:30 PM" */
+  SET @apptTimeFormatted = FormatDate(@apptDateRaw, "h:mm a")
+
+  /* Day-of-week only, useful for short reminder copy: "Monday" */
+  SET @apptDayOfWeek = FormatDate(@apptDateRaw, "EEEE")
+
+  /* Calculate whole days between now and the appointment (used to decide
+     whether to show "today", "tomorrow", or the full date) */
+  SET @daysUntilAppt = DATEDIFF("d", Now(), @apptDateRaw)
+  SET @isToday    = IIF(@daysUntilAppt == 0, true, false)
+  SET @isTomorrow = IIF(@daysUntilAppt == 1, true, false)
+
+]%%
+
+<!-- ============================================================================
+     Conditional short-form display: "Today", "Tomorrow", or full date.
+     Common pattern for SMS-style or space-constrained subject lines.
+     ============================================================================ -->
+%%[ IF @isToday THEN ]%%
+  Today at %%=v(@apptTimeFormatted)=%%
+%%[ ELSE IF @isTomorrow THEN ]%%
+  Tomorrow at %%=v(@apptTimeFormatted)=%%
+%%[ ELSE ]%%
+  %%=v(@apptDateFormatted)=%% at %%=v(@apptTimeFormatted)=%%
+%%[ ENDIF ]%%
+
+/* ==============================================================================
+   Reusable generic date-formatting function pattern (call-site style).
+   In SFMC, AMPscript does not support user-defined functions, so this is
+   implemented as a repeatable variable-assignment block you copy where needed,
+   or centralized via a Content Block "snippet" for consistency.
+   ============================================================================== */
+%%[
+  VAR @genericDateInput, @genericDateOutput
+
+  /* Example: format any date field consistently as "MMM d, yyyy" (e.g., "Jul 13, 2026") */
+  SET @genericDateInput  = AttributeValue("LastVisitDate")
+  SET @genericDateOutput = IIF(EMPTY(@genericDateInput), "N/A", FormatDate(@genericDateInput, "MMM d, yyyy"))
+]%%

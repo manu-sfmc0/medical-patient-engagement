@@ -1,0 +1,209 @@
+%%[
+  /* ==============================================================================
+     CloudPage: Patient Profile Update (Secure)
+     Purpose: Allows an authenticated patient to securely view and update their
+              contact information. Access requires a patientid query string
+              parameter (in production, this would be paired with a signed
+              token / SSO session check — simplified here for portfolio scope).
+     ============================================================================== */
+
+  VAR @patientId, @formAction, @currentRow, @isAuthorized
+  VAR @firstName, @lastName, @email, @mobilePhone, @addressLine1, @city, @state, @postalCode
+  VAR @errorList, @hasErrors, @isValidEmailFlag, @isValidPhoneFlag, @updateSuccess
+
+  SET @patientId    = RequestParameter("patientid")
+  SET @formAction   = RequestParameter("formAction")
+  SET @hasErrors    = false
+  SET @errorList    = ""
+  SET @isAuthorized = false
+  SET @updateSuccess = false
+
+  /* --------------------------------------------------------------------
+     Basic authorization guard: confirm the PatientID exists before
+     rendering any profile data or accepting updates. Prevents rendering
+     a blank/broken form for an invalid or tampered link.
+     -------------------------------------------------------------------- */
+  IF NOT EMPTY(@patientId) THEN
+    SET @currentRow = LookupRow("Patient_Master", "PatientID", @patientId)
+    IF NOT EMPTY(@currentRow) THEN
+      SET @isAuthorized = true
+      SET @firstName     = Field(@currentRow, "FirstName")
+      SET @lastName        = Field(@currentRow, "LastName")
+      SET @email             = Field(@currentRow, "EmailAddress")
+      SET @mobilePhone         = Field(@currentRow, "MobilePhone")
+      SET @addressLine1          = Field(@currentRow, "AddressLine1")
+      SET @city                    = Field(@currentRow, "City")
+      SET @state                     = Field(@currentRow, "State")
+      SET @postalCode                 = Field(@currentRow, "PostalCode")
+    ENDIF
+  ENDIF
+
+  IF @isAuthorized AND @formAction == "updateProfile" THEN
+
+    SET @email        = RequestParameter("emailAddress")
+    SET @mobilePhone   = RequestParameter("mobilePhone")
+    SET @addressLine1    = RequestParameter("addressLine1")
+    SET @city              = RequestParameter("city")
+    SET @state                = RequestParameter("state")
+    SET @postalCode             = RequestParameter("postalCode")
+
+    SET @isValidEmailFlag = RegExMatch(@email, "^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    IF EMPTY(@email) OR NOT @isValidEmailFlag THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "A valid email address is required. ")
+    ENDIF
+
+    SET @isValidPhoneFlag = RegExMatch(@mobilePhone, "^[0-9\-\(\)\s]{10,20}$")
+    IF NOT EMPTY(@mobilePhone) AND NOT @isValidPhoneFlag THEN
+      SET @hasErrors = true
+      SET @errorList = Concat(@errorList, "Mobile phone format is invalid. ")
+    ENDIF
+
+    IF NOT @hasErrors THEN
+      UpdateData(
+        "Patient_Master",
+        "PatientID", @patientId,
+        "EmailAddress", @email,
+        "MobilePhone", @mobilePhone,
+        "AddressLine1", @addressLine1,
+        "City", @city,
+        "State", @state,
+        "PostalCode", @postalCode,
+        "LastActivityDate", Now(),
+        "ModifiedDate", Now()
+      )
+      SET @updateSuccess = true
+    ENDIF
+
+  ENDIF
+]%%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update My Profile | Meridian Health Partners</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f2f5f7; font-family: Arial, Helvetica, sans-serif; }
+    .profile-card { max-width: 640px; margin: 40px auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 32px; }
+    .brand-header { color: #0b4f6c; font-weight: bold; }
+    .btn-primary-brand { background-color: #0b4f6c; border-color: #0b4f6c; }
+    .btn-primary-brand:hover { background-color: #093c53; border-color: #093c53; }
+    .form-label { font-weight: 600; }
+    .required-marker { color: #b3261e; }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #e6e6e6; }
+      .profile-card { background-color: #1e1e1e; color: #e6e6e6; }
+      .form-control, .form-select { background-color: #2a2a2a; color: #e6e6e6; border-color: #444; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="profile-card">
+      <h1 class="brand-header h3 mb-1">Meridian Health Partners</h1>
+      <p class="text-muted mb-4">Update My Profile</p>
+
+      <div class="alert alert-warning" role="alert" style="font-size:13px;">
+        This is a fictional portfolio demo page. Do not submit real personal information.
+      </div>
+
+      %%[ IF NOT @isAuthorized THEN ]%%
+        <div class="alert alert-danger" role="alert">
+          We couldn't verify your patient link. Please use the secure link provided in your email,
+          or <a href="https://pages.example.com/patient-login">sign in</a> to access your profile.
+        </div>
+      %%[ ELSE ]%%
+
+        %%[ IF @updateSuccess THEN ]%%
+        <div class="alert alert-success" role="alert" aria-live="polite">
+          Your profile has been updated successfully.
+        </div>
+        %%[ ENDIF ]%%
+
+        %%[ IF @hasErrors THEN ]%%
+        <div class="alert alert-danger" role="alert" aria-live="assertive">
+          <strong>Please correct the following:</strong> %%=v(@errorList)=%%
+        </div>
+        %%[ ENDIF ]%%
+
+        <form id="profileForm" method="post" action="%%=RequestParameter('PAGEURL')=%%&patientid=%%=v(@patientId)=%%" novalidate>
+          <input type="hidden" name="formAction" value="updateProfile">
+
+          <div class="mb-3">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-control" value="%%=v(@firstName)=%%" disabled>
+            <div class="form-text">To change your legal name, please contact your care team directly.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-control" value="%%=v(@lastName)=%%" disabled>
+          </div>
+
+          <div class="mb-3">
+            <label for="emailAddress" class="form-label">Email Address <span class="required-marker">*</span></label>
+            <input type="email" class="form-control" id="emailAddress" name="emailAddress" required
+                   value="%%=v(@email)=%%">
+            <div class="invalid-feedback">Please enter a valid email address.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="mobilePhone" class="form-label">Mobile Phone</label>
+            <input type="tel" class="form-control" id="mobilePhone" name="mobilePhone"
+                   value="%%=v(@mobilePhone)=%%">
+            <div class="invalid-feedback">Please enter a valid 10-digit phone number.</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="addressLine1" class="form-label">Street Address</label>
+            <input type="text" class="form-control" id="addressLine1" name="addressLine1"
+                   value="%%=v(@addressLine1)=%%">
+          </div>
+
+          <div class="row">
+            <div class="col-md-5 mb-3">
+              <label for="city" class="form-label">City</label>
+              <input type="text" class="form-control" id="city" name="city" value="%%=v(@city)=%%">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="state" class="form-label">State</label>
+              <input type="text" class="form-control" id="state" name="state" maxlength="2" value="%%=v(@state)=%%">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="postalCode" class="form-label">ZIP Code</label>
+              <input type="text" class="form-control" id="postalCode" name="postalCode" value="%%=v(@postalCode)=%%">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary-brand w-100 py-2" aria-label="Save profile changes">
+            Save Changes
+          </button>
+        </form>
+
+        <div class="text-center mt-3">
+          <a href="https://pages.example.com/preference-center?patientid=%%=v(@patientId)=%%">Manage Communication Preferences &rarr;</a>
+        </div>
+
+      %%[ ENDIF ]%%
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var form = document.getElementById('profileForm');
+      if (form) {
+        form.addEventListener('submit', function (event) {
+          if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      }
+    })();
+  </script>
+</body>
+</html>
