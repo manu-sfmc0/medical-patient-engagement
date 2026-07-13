@@ -1,3 +1,7 @@
+# 🏥 Medical Patient Engagement Platform
+
+Salesforce Marketing Cloud | Journey Builder | Automation Studio | AMPscript | SQL | CloudPages
+
 # Medical Patient Engagement Platform
 
 > **⚠️ FICTIONAL PORTFOLIO PROJECT**
